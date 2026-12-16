@@ -1,0 +1,452 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#6B0F1A" />
+    <meta
+      name="description"
+      content="FashionView — Handwoven Indian Banarasi & Kanjivaram Silk Sarees · Animated 15-Woman Runway & U-Bent 20-Saree Silk Rail."
+    />
+    <title>FashionView — Saree Runway &amp; Silk Rail</title>
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+    <link rel="manifest" href="/manifest.json" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <!-- OPENING SCENE ONLY: SILK CURTAIN ENTRANCE OVER RUNWAY -->
+    <div class="curtain-entrance" id="curtain-entrance" role="dialog" aria-label="Saree Curtain Entrance">
+      <div class="curtain-half curtain-half-left" id="curtain-left">
+        <img src="/hero/hero-curtain.jpg" alt="" />
+      </div>
+      <div class="curtain-half curtain-half-right" id="curtain-right">
+        <img src="/hero/hero-curtain.jpg" alt="" />
+      </div>
+      <div class="curtain-center-emblem" id="curtain-emblem">
+        <span class="curtain-serif-mark">FASHIONVIEW</span>
+        <span class="curtain-serif-sub">Six yards of woven grace — handspun in pure mulberry silk &amp; timeless gold zari.</span>
+        <button type="button" class="curtain-open-btn" id="curtain-open-btn">
+          Unveil the Collection ↓
+        </button>
+      </div>
+    </div>
+
+    <!-- ANIMATED CLOTH-PHYSICS FLOATING NAVBAR -->
+    <header class="floating-nav-wrap" id="floating-nav-wrap">
+      <!-- Animated Woven Banarasi Silk Pallus Flowing Behind Both Navbar Corners -->
+      <div class="nav-corner-saree nav-corner-saree-left" aria-hidden="true">
+        <img src="/hero/nav-drape-left.png" alt="" draggable="false" />
+      </div>
+      <div class="nav-corner-saree nav-corner-saree-right" aria-hidden="true">
+        <img src="/hero/nav-drape-right.png" alt="" draggable="false" />
+      </div>
+
+      <div class="floating-nav-pill" id="floating-nav-pill">
+        <div class="nav-cloth-shimmer" aria-hidden="true"></div>
+
+        <button type="button" class="nav-brand-btn" id="logo-btn" title="Replay Curtain Entrance">
+          <span class="nav-brand-serif">FASHIONVIEW</span>
+          <span class="nav-brand-sub">✦ BANARASI &amp; KANJIVARAM</span>
+        </button>
+
+        <nav class="nav-links" aria-label="Primary saree navigation">
+          <button type="button" class="nav-link-pill" data-jump="curtain">Home</button>
+          <button type="button" class="nav-link-pill is-gold" data-jump="runway">
+            <span class="hide-sm">Try the </span>Look (15)
+          </button>
+          <button type="button" class="nav-link-pill" data-jump="rail">
+            <span class="hide-sm">The </span>Rail (40)
+          </button>
+        </nav>
+
+        <div class="nav-actions-group">
+          <button type="button" class="nav-auth-btn" id="nav-login-btn">Login</button>
+          <button type="button" class="nav-auth-btn is-signup" id="nav-signup-btn">
+            <span class="hide-sm">Sign Up</span><span class="show-sm-inline">Join</span>
+          </button>
+          <button type="button" class="nav-user-pill" id="nav-user-pill" hidden title="Click to log out"></button>
+          <button type="button" class="nav-cta-bag" id="bag-trigger" aria-label="Open saree bag">
+            <span><span class="hide-sm">Visit </span>Bag</span>
+            <span class="bag-badge" id="bag-badge" hidden>0</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- MAIN SCROLLABLE PURE-WHITE STUDIO SAREE PAGE -->
+    <main class="page-scroll" id="page-scroll">
+      <!-- =====================================================
+           SECTION 1: TRY THE LOOK (15 WOMEN · 3 RUNWAY STYLES · HOVER DOTS)
+           ===================================================== -->
+      <section class="studio-section runway-section" id="section-runway" aria-label="Try the Look — 15 Women Saree Runway">
+        <div class="studio-head">
+          <div>
+            <h1 class="two-tone-title">Try the <span>Look.</span></h1>
+            <p class="section-sub">
+              Hover over any woman to reveal her silk weave details &amp; craft pointers, or click to read the full story.
+            </p>
+          </div>
+
+          <div class="runway-controls-stack">
+            <div class="filter-pills" id="model-filters"></div>
+          </div>
+        </div>
+
+        <!-- View A: 15 Clean Standing Women Cutouts gliding across an animated 3D Gold-Trimmed Marble Catwalk Stage -->
+        <div class="runway-lineup-wrap anim-ramp" id="runway-lineup-view">
+          <div class="catwalk-stage-deck" id="catwalk-stage-deck" aria-hidden="true">
+            <svg class="catwalk-stage-svg" viewBox="0 0 1440 165" preserveAspectRatio="none">
+              <defs>
+                <linearGradient id="catwalkSurface" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#f5f3ef" stop-opacity="0.15" />
+                  <stop offset="32%" stop-color="#fcfbf8" stop-opacity="0.96" />
+                  <stop offset="78%" stop-color="#f2ede3" stop-opacity="1" />
+                  <stop offset="100%" stop-color="#e3d8c5" stop-opacity="1" />
+                </linearGradient>
+                <linearGradient id="catwalkGoldRim" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#a8813a" />
+                  <stop offset="22%" stop-color="#ebd28c" />
+                  <stop offset="50%" stop-color="#fff0bc" />
+                  <stop offset="78%" stop-color="#d4af5e" />
+                  <stop offset="100%" stop-color="#9e7731" />
+                </linearGradient>
+                <linearGradient id="catwalkGoldSheen" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#ffffff" stop-opacity="0" />
+                  <stop offset="45%" stop-color="#fffbe6" stop-opacity="0.88" />
+                  <stop offset="55%" stop-color="#fffbe6" stop-opacity="0.88" />
+                  <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
+                  <animateTransform attributeName="gradientTransform" type="translate" from="-1 0" to="1 0" dur="4.2s" repeatCount="indefinite" />
+                </linearGradient>
+                <filter id="catwalkShadow" x="-10%" y="-10%" width="120%" height="150%">
+                  <feDropShadow dx="0" dy="10" stdDeviation="10" flood-color="#5a4526" flood-opacity="0.22" />
+                </filter>
+              </defs>
+              <!-- Curved marble ribbon deck -->
+              <path d="M -20,24 Q 720,44 1460,24 L 1460,118 Q 1080,82 720,144 Q 360,82 -20,118 Z" fill="url(#catwalkSurface)" filter="url(#catwalkShadow)" />
+              <!-- Subtle center spotlight pool -->
+              <ellipse cx="720" cy="108" rx="340" ry="22" fill="#fffdf8" opacity="0.65" />
+              <!-- Gleaming 3D gold front trim border -->
+              <path d="M -20,118 Q 360,82 720,144 Q 1080,82 1460,118 L 1460,127 Q 1080,91 720,153 Q 360,91 -20,127 Z" fill="url(#catwalkGoldRim)" />
+              <!-- Animated moving liquid-gold sheen across rim -->
+              <path d="M -20,118 Q 360,82 720,144 Q 1080,82 1460,118" fill="none" stroke="url(#catwalkGoldSheen)" stroke-width="3" />
+            </svg>
+          </div>
+          <div class="runway-models-stage" id="runway-lineup-track"></div>
+        </div>
+
+        <!-- View B: Woman Detailed Story Inspector (Back button only + small craft dots w/ border leader callouts) -->
+        <div class="runway-focus-view" id="runway-focus-view" hidden>
+          <div class="focus-topbar">
+            <button type="button" class="back-looks-btn" id="focus-back-btn">‹ Back to all looks</button>
+          </div>
+
+          <div class="focus-grid">
+            <div class="focus-stage-area" id="focus-stage-card">
+              <div class="focus-portrait-wrap" id="focus-portrait-wrap">
+                <img id="focus-model-img" src="" alt="" draggable="false" />
+                <div class="focus-hotspots" id="focus-hotspots"></div>
+              </div>
+            </div>
+
+            <aside class="focus-detail-card">
+              <span class="detail-brand" id="focus-brand">FASHIONVIEW KANCHI</span>
+              <h2 id="focus-name">Aqua Turquoise Kanjivaram Silver Temple</h2>
+              <div class="detail-price-row">
+                <span class="detail-price" id="focus-price">₹24,990</span>
+                <span class="detail-origin" id="focus-origin">Kanchipuram, Tamil Nadu</span>
+              </div>
+
+              <!-- Motivating Craft & Drape Story -->
+              <div class="story-box">
+                <span class="spec-label">✦ HERITAGE DRAPE STORY</span>
+                <p id="focus-story"></p>
+              </div>
+
+              <div class="spec-grid">
+                <div class="spec-tile">
+                  <span class="spec-label">Material</span>
+                  <strong class="spec-val" id="focus-material">-</strong>
+                </div>
+                <div class="spec-tile">
+                  <span class="spec-label">Color</span>
+                  <div class="spec-color-row">
+                    <span class="swatch-dot" id="focus-swatch"></span>
+                    <strong class="spec-val" id="focus-color">-</strong>
+                  </div>
+                </div>
+                <div class="spec-tile">
+                  <span class="spec-label">Saree &amp; Cloth Type</span>
+                  <strong class="spec-val" id="focus-type">-</strong>
+                </div>
+                <div class="spec-tile">
+                  <span class="spec-label">Zari &amp; Pallu</span>
+                  <strong class="spec-val" id="focus-zari">-</strong>
+                </div>
+                <div class="spec-tile">
+                  <span class="spec-label">Blouse Piece</span>
+                  <strong class="spec-val" id="focus-blouse">-</strong>
+                </div>
+                <div class="spec-tile">
+                  <span class="spec-label">Length</span>
+                  <strong class="spec-val" id="focus-length">-</strong>
+                </div>
+              </div>
+
+              <!-- Custom Editorial Dropdown (zero native default select!) -->
+              <div class="custom-dropdown" id="focus-drape-dropdown">
+                <button type="button" class="dropdown-trigger" id="drape-trigger" aria-expanded="false">
+                  <span class="dropdown-kicker">FINISHING OPTION</span>
+                  <span class="dropdown-value-row">
+                    <span class="dropdown-value-text" id="drape-selected-text">Unstitched Saree + 0.8m Blouse Piece</span>
+                    <span class="dropdown-caret">▾</span>
+                  </span>
+                </button>
+                <div class="dropdown-menu" id="drape-menu" hidden></div>
+              </div>
+
+              <button type="button" class="btn-wine-full" id="focus-add-btn">
+                Add to bag ↗
+              </button>
+            </aside>
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================================
+           SECTION 2: EVERY SILK, ON THE RAIL (HANGING CORD RAIL · PRINT CARDS)
+           ===================================================== -->
+      <section class="studio-section rail-section" id="section-rail" aria-label="Every Silk on the Rail — 40 Sarees">
+        <div class="studio-head">
+          <div>
+            <h2 class="two-tone-title">Every silk, <span>on the rail.</span></h2>
+            <p class="section-sub">
+              Drag or scroll smoothly across 40 handloom &amp; Pattu Cheera sarees. Hover any hanger for craft pointers or click to expand full saree-print details.
+            </p>
+          </div>
+
+          <div class="filter-pills" id="rail-filters"></div>
+        </div>
+
+        <div class="rail-stage-shell" id="rail-stage-shell">
+          <!-- Curved U-Shaped Boutique Hanging Rod + Crimson Hover Highlight Segment -->
+          <svg class="u-rail-svg" id="u-rail-svg" viewBox="0 0 1200 84" preserveAspectRatio="none" aria-hidden="true">
+            <defs>
+              <linearGradient id="rodGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#f5f4f2" />
+                <stop offset="50%" stop-color="#9ca3af" />
+                <stop offset="100%" stop-color="#4b5563" />
+              </linearGradient>
+              <linearGradient id="rodRedGlow" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#dc2626" stop-opacity="0" />
+                <stop offset="25%" stop-color="#e11d48" stop-opacity="0.95" />
+                <stop offset="50%" stop-color="#fb7185" stop-opacity="1" />
+                <stop offset="75%" stop-color="#e11d48" stop-opacity="0.95" />
+                <stop offset="100%" stop-color="#dc2626" stop-opacity="0" />
+              </linearGradient>
+            </defs>
+            <path id="u-rail-path" d="M 0,10 Q 600,62 1200,10" fill="none" stroke="url(#rodGrad)" stroke-width="6" stroke-linecap="round" />
+            <path id="u-rail-red-glow" d="M 0,10 Q 600,62 1200,10" fill="none" stroke="url(#rodRedGlow)" stroke-width="8" stroke-linecap="round" opacity="0" />
+            <circle id="u-rail-red-orb" cx="600" cy="36" r="6" fill="#e11d48" stroke="#fff7f7" stroke-width="2" opacity="0" />
+          </svg>
+
+          <div class="hanger-rail-viewport" id="hanger-rail-viewport">
+            <div class="hanger-items-row" id="hanger-items-row"></div>
+          </div>
+        </div>
+      </section>
+
+      <footer class="saree-footer">
+        <div class="footer-inner">
+          <div class="footer-left-col">
+            <span class="footer-brand">FASHIONVIEW</span>
+            <span class="footer-crafts">Banarasi · Kanjivaram · Pattu Cheera · Paithani · Patola · Chanderi · Handloom Silk</span>
+          </div>
+          <div class="footer-credit-box">
+            <span class="footer-credit-text">Designed &amp; Crafted by <strong>Srinath</strong></span>
+            <a
+              class="footer-portfolio-link"
+              href="https://lyagalasrinath.framer.website/"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              View Portfolio ↗
+            </a>
+          </div>
+        </div>
+      </footer>
+    </main>
+
+    <!-- Compact Mini Added-to-Bag Notification Pill (small thumbnail + Bag button) -->
+    <div class="bag-toast" id="bag-toast" hidden>
+      <img class="bag-toast-thumb" id="bag-toast-img" src="" alt="" />
+      <span class="bag-toast-ok">Added ✓</span>
+      <button type="button" class="toast-open-bag" id="toast-open-bag">Bag →</button>
+    </div>
+
+    <!-- =====================================================
+         MODAL: LOGIN / SIGN UP
+         ===================================================== -->
+    <div class="modal-backdrop" id="auth-modal" hidden>
+      <div class="auth-sheet" role="dialog" aria-modal="true" aria-label="FashionView Account">
+        <div class="bag-header">
+          <div>
+            <span class="modal-brand-tag">FASHIONVIEW ATELIER MEMBER</span>
+            <h2 id="auth-modal-title">Welcome Back</h2>
+          </div>
+          <button type="button" class="circle-btn" id="auth-close" aria-label="Close account modal">✕</button>
+        </div>
+
+        <div class="auth-tabs">
+          <button type="button" class="auth-tab is-active" id="tab-login" data-mode="login">Login</button>
+          <button type="button" class="auth-tab" id="tab-signup" data-mode="signup">Sign Up</button>
+        </div>
+
+        <form class="auth-form" id="auth-form">
+          <div class="auth-field" id="auth-name-wrap" hidden>
+            <label for="auth-name">Full Name</label>
+            <input type="text" class="checkout-input" id="auth-name" placeholder="e.g. Ananya Sharma" />
+          </div>
+          <div class="auth-field">
+            <label for="auth-contact">Email or Mobile (+91)</label>
+            <input type="text" class="checkout-input" id="auth-contact" placeholder="ananya@example.com or 9876543210" required />
+          </div>
+          <div class="auth-field">
+            <label for="auth-password">Password</label>
+            <input type="password" class="checkout-input" id="auth-password" placeholder="Enter password (min 4 chars)" required minlength="4" />
+          </div>
+          <div class="auth-feedback" id="auth-feedback" hidden></div>
+          <button type="submit" class="btn-wine-full" id="auth-submit-btn">Login to FashionView →</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- =====================================================
+         MODAL: SAREE SHOPPING BAG (INR + 5% GST + FREE DELIVERY + PIN/GEO)
+         ===================================================== -->
+    <div class="modal-backdrop" id="bag-modal" hidden>
+      <div class="bag-sheet" role="dialog" aria-modal="true" aria-label="Your Saree Bag">
+        <div class="bag-header">
+          <div>
+            <span class="modal-brand-tag">FASHIONVIEW ATELIER</span>
+            <h2>Your Saree Bag</h2>
+          </div>
+          <button type="button" class="circle-btn" id="bag-close" aria-label="Close bag">✕</button>
+        </div>
+
+        <div class="bag-body" id="bag-items"></div>
+
+        <div class="checkout-details-box" id="bag-checkout-details">
+          <div class="delivery-header-row">
+            <span class="modal-brand-tag">DELIVERY &amp; LOCATION DETAILS</span>
+            <button type="button" class="detect-loc-btn" id="detect-location-btn">📍 Detect Location</button>
+          </div>
+          <div class="location-status" id="location-status">Enter your 6-digit PIN or tap Detect Location for auto-fill.</div>
+          <div class="checkout-inputs-row">
+            <input type="text" class="checkout-input" id="order-name" value="Ananya Sharma" placeholder="Full Recipient Name" />
+            <input type="tel" class="checkout-input" id="order-phone" value="+91 98765 43210" placeholder="Mobile (+91)" />
+          </div>
+          <div class="checkout-inputs-row">
+            <input type="email" class="checkout-input" id="order-email" value="ananya@fashionview.in" placeholder="Email Address" />
+            <input type="text" class="checkout-input" id="order-pin" value="400001" maxlength="6" placeholder="6-Digit PIN Code" />
+          </div>
+          <div class="checkout-inputs-row">
+            <input type="text" class="checkout-input" id="order-address" value="14 Marine Drive, Heritage Wing" placeholder="House / Street / Landmark" />
+            <input type="text" class="checkout-input" id="order-city" value="Mumbai, Maharashtra" placeholder="City &amp; State" />
+          </div>
+          <div class="payment-pills" id="payment-pills">
+            <button type="button" class="pay-pill is-selected" data-pay="UPI">UPI</button>
+            <button type="button" class="pay-pill" data-pay="Card">Card</button>
+            <button type="button" class="pay-pill" data-pay="NetBanking">NetBanking</button>
+            <button type="button" class="pay-pill" data-pay="Cash on Delivery">COD</button>
+          </div>
+        </div>
+
+        <div class="bag-footer">
+          <div class="bag-breakdown">
+            <div class="bag-break-row">
+              <span>Bag Value (Subtotal)</span>
+              <strong id="bag-subtotal">₹0</strong>
+            </div>
+            <div class="bag-break-row">
+              <span>GST (5% Indian Textile Tax)</span>
+              <strong id="bag-gst">₹0</strong>
+            </div>
+            <div class="bag-break-row">
+              <span>Express Delivery &amp; Zari Box</span>
+              <span><s class="free-strike">₹499</s> <strong class="free-tag" id="bag-shipping">FREE</strong></span>
+            </div>
+          </div>
+          <div class="bag-total-row">
+            <span>Total Payable</span>
+            <strong id="bag-total">₹0</strong>
+          </div>
+          <button type="button" class="btn-wine-full" id="checkout-btn">Place Saree Order →</button>
+          <button type="button" class="last-receipt-link" id="open-last-receipt" hidden>View last atelier receipt</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- =====================================================
+         OVERLAY: PAPER ATELIER RECEIPT
+         ===================================================== -->
+    <div class="receipt-overlay" id="receipt-modal" hidden>
+      <div class="receipt-backdrop-bar">
+        <span class="order-placed-pill">✓ Silk Keepsake Order Confirmed</span>
+        <button type="button" class="receipt-close-x" id="receipt-close" aria-label="Close receipt">✕</button>
+      </div>
+
+      <article class="paper-receipt" aria-label="FashionView Saree Receipt">
+        <div class="receipt-head">
+          <div>
+            <span class="receipt-brand-mini">FASHIONVIEW INDIA · HANDLOOM SILK ATELIER</span>
+            <h2>Atelier Receipt</h2>
+          </div>
+          <div class="wax-stamp">fv.</div>
+        </div>
+        <div class="receipt-meta">
+          <div>
+            <span class="meta-k">ORDER</span>
+            <strong id="receipt-order-no">№ FV-000000</strong>
+          </div>
+          <div class="text-right">
+            <span class="meta-k">ISSUED</span>
+            <strong id="receipt-date">-</strong>
+          </div>
+        </div>
+        <div class="receipt-meta">
+          <div>
+            <span class="meta-k">CLIENT</span>
+            <strong id="receipt-customer">Ananya Sharma</strong>
+          </div>
+          <div class="text-right">
+            <span class="meta-k">PAYMENT</span>
+            <strong id="receipt-payment">UPI</strong>
+          </div>
+        </div>
+        <div class="receipt-divider"></div>
+        <div class="receipt-lines" id="receipt-lines"></div>
+        <div class="receipt-divider"></div>
+        <div class="receipt-charges">
+          <div class="receipt-charge-row"><span>Subtotal</span><strong id="receipt-subtotal">₹0</strong></div>
+          <div class="receipt-charge-row"><span>GST (5%)</span><strong id="receipt-gst">₹0</strong></div>
+          <div class="receipt-charge-row"><span>Delivery &amp; Keepsake Drape</span><strong class="free-tag">FREE</strong></div>
+        </div>
+        <div class="receipt-divider"></div>
+        <div class="receipt-summary-meta" id="receipt-summary-meta">0 SAREES · FREE ZARI BOX &amp; SHIPPING</div>
+        <div class="receipt-grand-total">
+          <span>Total Paid</span>
+          <strong id="receipt-grand-total">₹0</strong>
+        </div>
+      </article>
+
+      <button type="button" class="btn-paper-return" id="receipt-return">Return to Saree Boutique</button>
+    </div>
+
+    <script type="module" src="/src/app.js"></script>
+  </body>
+</html>
