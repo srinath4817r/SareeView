@@ -1,4 +1,4 @@
-# FashionView — Indian Handloom Silk Atelier
+# SareeView (FashionView — Indian Handloom Silk Atelier)
 
 Handcrafted Indian Banarasi, Kanjivaram & Pattu Cheera saree experience featuring:
 - Opening Banarasi crimson-zari curtain entrance
