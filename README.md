@@ -1,4 +1,16 @@
-# SareeView (FashionView — Indian Handloom Silk Atelier)
+# 🪷 SareeView — Silk Runway & Interactive Saree Rail
+
+[![Live Preview](https://img.shields.io/badge/Live%20Preview-sareeview.vercel.app-8B1E2B?style=for-the-badge&logo=vercel&logoColor=white)](https://sareeview.vercel.app/)
+![Vite](https://img.shields.io/badge/Vite-SPA-646CFF?style=flat-square&logo=vite&logoColor=white)
+![JavaScript](https://img.shields.io/badge/JavaScript-ES_Modules-F7DF1E?style=flat-square&logo=javascript&logoColor=black)
+
+> **Live Demo:** [https://sareeview.vercel.app/](https://sareeview.vercel.app/)
+
+## 📸 Preview
+
+| Try the Look — Marble Runway (15 Looks) | The Rail — 40 Silk & Pattu Weaves |
+| :---: | :---: |
+| ![SareeView Runway](docs/sareeview-cover.png) | ![SareeView Silk Rail](docs/sareeview-feature.png) |
 
 Handcrafted Indian Banarasi, Kanjivaram & Pattu Cheera saree experience featuring:
 - Opening Banarasi crimson-zari curtain entrance
