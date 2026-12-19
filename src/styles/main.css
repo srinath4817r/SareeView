@@ -1646,7 +1646,8 @@ button {
 }
 
 .blouse-hanger-card .hanger-cord {
-  height: 41px;
+  left: calc(50% - 4px);
+  height: 30px;
   z-index: 6;
 }
 
@@ -1954,6 +1955,26 @@ button {
   left: 2px;
 }
 
+.blouse-hanger-card .rail-dot-body {
+  left: 50%;
+  top: 70%;
+}
+
+.blouse-hanger-card .rail-dot-tag {
+  left: 50%;
+  top: calc(100% + 6px);
+  transform: translateX(-50%);
+}
+
+.blouse-hanger-card .rail-dot-tag::before {
+  right: auto;
+  left: 50%;
+  top: -7px;
+  width: 1.5px;
+  height: 7px;
+  transform: translateX(-50%);
+}
+
 .duet-hanger-card .rail-hang-tag {
   top: 162px;
   right: 4px;
@@ -1974,8 +1995,8 @@ button {
 }
 
 .duet-hanger-lock-right {
-  right: 60px;
-  height: 39px;
+  right: 61px;
+  height: 35px;
 }
 
 .duet-hanger-card .rail-dot-body {
