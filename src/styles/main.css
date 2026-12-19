@@ -1652,12 +1652,21 @@ button {
   z-index: 6;
 }
 
+.blouse-hanger-card .hanger-cord::before {
+  top: -4px;
+  width: 9px;
+  height: 9px;
+  background: radial-gradient(circle at 35% 35%, #fff5cc 0%, #dca43b 55%, #7d5b1f 100%);
+  box-shadow: 0 1.5px 4px rgba(0, 0, 0, 0.28);
+}
+
 .blouse-hanger-card .hanger-cord::after {
-  width: 7px;
-  height: 7px;
-  bottom: -3px;
-  border: 1.5px solid #966d22;
-  background: #f5e2b5;
+  width: 10px;
+  height: 10px;
+  bottom: -5px;
+  border: 1.5px solid #7d5b1f;
+  background: radial-gradient(circle at 35% 35%, #fff5cc 0%, #e0a93d 55%, #8a5c12 100%);
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.28);
 }
 
 .blouse-hanger-card .hanger-img-wrap {
