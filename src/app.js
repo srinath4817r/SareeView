@@ -1,6 +1,10 @@
 import './styles/main.css';
 import {
+  BLOUSES_CATALOG,
+  BLOUSE_FILTERS,
+  BLOUSE_SIZES,
   DRAPE_FINISHES,
+  DUETS_CATALOG,
   MODEL_FILTERS,
   RAIL_FILTERS,
   RAIL_SAREES,
@@ -16,15 +20,79 @@ const STORAGE_USER_KEY = 'fashionview_user_v1';
 const state = {
   activeModelFilter: 'all',
   activeRunwayAnim: 'ramp',
+  activeBlouseFilter: 'all',
   activeRailFilter: 'all',
+  activeDuetFilter: 'all',
   focusedModelId: null,
   activeHotspotIdx: 0,
   selectedFinishIndex: 0,
+  selectedSizes: {},
+  selectedFaces: {},
+  duetCustomBlouses: {},
   paymentMethod: 'UPI',
   cart: loadJSON(STORAGE_CART_KEY, []),
   lastReceipt: loadJSON(STORAGE_RECEIPT_KEY, null),
   user: loadJSON(STORAGE_USER_KEY, null),
 };
+
+const clearRailFns = [];
+
+/* =====================================================
+   CLEAN SPA BROWSER BACK / HISTORY NAVIGATION
+   ===================================================== */
+let skipHistoryBackSync = false;
+
+function initHistoryBackSupport() {
+  try {
+    if (!history.state || !history.state.fvView) {
+      history.replaceState({ fvView: 'home' }, '');
+    }
+  } catch {}
+
+  window.addEventListener('popstate', (e) => {
+    if (skipHistoryBackSync) {
+      skipHistoryBackSync = false;
+      return;
+    }
+    const targetView = e.state?.fvView || 'home';
+    const receiptModal = document.getElementById('receipt-modal');
+    const bagModal = document.getElementById('bag-modal');
+    const authModal = document.getElementById('auth-modal');
+
+    if (receiptModal && !receiptModal.hidden && targetView !== 'receipt') {
+      receiptModal.hidden = true;
+    }
+    if (bagModal && !bagModal.hidden && targetView !== 'bag') {
+      bagModal.hidden = true;
+    }
+    if (authModal && !authModal.hidden && targetView !== 'auth') {
+      authModal.hidden = true;
+    }
+    if (state.focusedModelId !== null && targetView !== 'focus') {
+      closeFocusedLook(true);
+    }
+    if (targetView === 'home') {
+      clearRailFns.forEach((fn) => fn());
+    }
+  });
+}
+
+function pushViewState(fvView, extra = {}) {
+  try {
+    if (history.state?.fvView === fvView && fvView !== 'rail-card') return;
+    history.pushState({ fvView, ...extra }, '');
+  } catch {}
+}
+
+function stepBackOrClose(fvView, directCloseFn) {
+  try {
+    if (history.state?.fvView === fvView) {
+      history.back();
+      return;
+    }
+  } catch {}
+  directCloseFn();
+}
 
 function loadJSON(key, fallback) {
   try {
@@ -98,12 +166,18 @@ function initClothPhysicsNavbar() {
         navWrap.style.setProperty('--cloth-rx', '0deg');
       }, 110);
 
+      const blousesSection = document.getElementById('section-blouses');
       const railSection = document.getElementById('section-rail');
-      const inRail = railSection && y + 240 >= railSection.offsetTop;
+      const duetsSection = document.getElementById('section-duets');
+      const probeY = y + 240;
+
+      let activeJump = 'runway';
+      if (duetsSection && probeY >= duetsSection.offsetTop) activeJump = 'duets';
+      else if (railSection && probeY >= railSection.offsetTop) activeJump = 'rail';
+      else if (blousesSection && probeY >= blousesSection.offsetTop) activeJump = 'blouses';
+
       document.querySelectorAll('.nav-link-pill').forEach((btn) => {
-        if (btn.dataset.jump === 'runway') btn.classList.toggle('is-gold', !inRail);
-        else if (btn.dataset.jump === 'rail') btn.classList.toggle('is-gold', inRail);
-        else btn.classList.remove('is-gold');
+        btn.classList.toggle('is-gold', btn.dataset.jump === activeJump);
       });
     },
     { passive: true }
@@ -118,18 +192,21 @@ function initClothPhysicsNavbar() {
     navWrap.style.setProperty('--cloth-ry', '0deg');
   });
 
-  document.querySelectorAll('[data-jump="runway"], [data-jump="rail"]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const target = btn.dataset.jump;
-      const curtain = document.getElementById('curtain-entrance');
-      if (curtain && !curtain.classList.contains('is-hidden')) {
-        curtain.classList.add('is-opening');
-        setTimeout(() => curtain.classList.add('is-hidden'), 900);
-      }
-      const sec = document.getElementById(`section-${target}`);
-      if (sec) scroller.scrollTo({ top: Math.max(0, sec.offsetTop - 76), behavior: 'smooth' });
+  document
+    .querySelectorAll('[data-jump="runway"], [data-jump="blouses"], [data-jump="rail"], [data-jump="duets"]')
+    .forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.jump;
+        const curtain = document.getElementById('curtain-entrance');
+        if (curtain && !curtain.classList.contains('is-hidden')) {
+          curtain.classList.add('is-opening');
+          setTimeout(() => curtain.classList.add('is-hidden'), 900);
+        }
+        if (state.focusedModelId !== null) closeFocusedLook(true);
+        const sec = document.getElementById(`section-${target}`);
+        if (sec) scroller.scrollTo({ top: Math.max(0, sec.offsetTop - 70), behavior: 'smooth' });
+      });
     });
-  });
 }
 
 /* Smooth horizontal click-and-drag scrolling without native ghost image dragging */
@@ -196,47 +273,75 @@ function attachTilt(el, maxDeg = 7) {
    ===================================================== */
 let toastTimer = null;
 
-function flyToBagAnimation(sourceEl, saree, finishLabel) {
-  addToCart(saree.id, finishLabel);
+function flyToBagAnimation(
+  sourceEl,
+  saree,
+  finishLabel,
+  overrideImgUrl = null,
+  customBlouseId = null,
+  secondImgEl = null,
+  secondImgUrl = null
+) {
+  addToCart(saree.id, finishLabel, customBlouseId);
 
+  const imgSrc = overrideImgUrl || saree.image;
   const bagBtn = document.getElementById('bag-trigger');
   const bagRect = bagBtn.getBoundingClientRect();
-  const srcRect = sourceEl
-    ? sourceEl.getBoundingClientRect()
-    : { left: window.innerWidth / 2 - 40, top: window.innerHeight / 2 - 60, width: 80, height: 110 };
 
-  const clone = document.createElement('img');
-  clone.src = saree.image;
-  clone.alt = '';
-  clone.className = 'fly-saree-clone';
-  clone.style.left = `${srcRect.left}px`;
-  clone.style.top = `${srcRect.top}px`;
-  clone.style.width = `${Math.min(130, Math.max(70, srcRect.width * 0.72))}px`;
-  clone.style.height = `${Math.min(180, Math.max(95, srcRect.height * 0.72))}px`;
-  document.body.appendChild(clone);
+  const launchClone = (el, src, xOffset = 0, yOffset = 0, rotateDeg = 16) => {
+    const srcRect = el
+      ? el.getBoundingClientRect()
+      : { left: window.innerWidth / 2 - 40, top: window.innerHeight / 2 - 60, width: 80, height: 110 };
 
-  requestAnimationFrame(() => {
+    const clone = document.createElement('img');
+    clone.src = src;
+    clone.alt = '';
+    clone.className = 'fly-saree-clone';
+    clone.style.left = `${srcRect.left}px`;
+    clone.style.top = `${srcRect.top}px`;
+    clone.style.width = `${Math.min(130, Math.max(64, srcRect.width * 0.76))}px`;
+    clone.style.height = `${Math.min(180, Math.max(76, srcRect.height * 0.76))}px`;
+    document.body.appendChild(clone);
+
     requestAnimationFrame(() => {
-      clone.style.left = `${bagRect.left + bagRect.width / 2 - 14}px`;
-      clone.style.top = `${bagRect.top + bagRect.height / 2 - 14}px`;
-      clone.style.width = '28px';
-      clone.style.height = '28px';
-      clone.style.transform = 'rotate(16deg) scale(0.42)';
-      clone.style.opacity = '0.25';
+      requestAnimationFrame(() => {
+        clone.style.left = `${bagRect.left + bagRect.width / 2 - 14 + xOffset}px`;
+        clone.style.top = `${bagRect.top + bagRect.height / 2 - 14 + yOffset}px`;
+        clone.style.width = '28px';
+        clone.style.height = '28px';
+        clone.style.transform = `rotate(${rotateDeg}deg) scale(0.42)`;
+        clone.style.opacity = '0.25';
+      });
     });
-  });
+    return clone;
+  };
+
+  const clones = [launchClone(sourceEl, imgSrc, -5, 0, 14)];
+  if (secondImgUrl) {
+    clones.push(launchClone(secondImgEl || sourceEl, secondImgUrl, 8, -3, -12));
+  }
 
   setTimeout(() => {
-    clone.remove();
+    clones.forEach((c) => c.remove());
     bagBtn.classList.remove('is-receiving');
     void bagBtn.offsetWidth;
     bagBtn.classList.add('is-receiving');
 
     const toast = document.getElementById('bag-toast');
     const toastImg = document.getElementById('bag-toast-img');
+    const toastImg2 = document.getElementById('bag-toast-img-2');
     if (toastImg) {
-      toastImg.src = saree.image;
+      toastImg.src = imgSrc;
       toastImg.alt = saree.name;
+    }
+    if (toastImg2) {
+      if (secondImgUrl) {
+        toastImg2.src = secondImgUrl;
+        toastImg2.alt = 'Matched Silk Blouse';
+        toastImg2.hidden = false;
+      } else {
+        toastImg2.hidden = true;
+      }
     }
     toast.hidden = false;
     clearTimeout(toastTimer);
@@ -361,9 +466,14 @@ function openFocusedLook(modelId) {
   document.getElementById('runway-lineup-view').hidden = true;
   document.getElementById('runway-focus-view').hidden = false;
   renderFocusedLook();
+  pushViewState('focus', { modelId: state.focusedModelId });
 }
 
-function closeFocusedLook() {
+function closeFocusedLook(fromHistory = false) {
+  if (!fromHistory && history.state?.fvView === 'focus') {
+    history.back();
+    return;
+  }
   state.focusedModelId = null;
   document.getElementById('runway-focus-view').hidden = true;
   document.getElementById('runway-lineup-view').hidden = false;
@@ -586,7 +696,7 @@ function initRunwaySection() {
   }
   requestAnimationFrame(tickRunwayMotion);
 
-  document.getElementById('focus-back-btn').addEventListener('click', closeFocusedLook);
+  document.getElementById('focus-back-btn').addEventListener('click', () => closeFocusedLook(false));
 
   const portraitWrap = document.getElementById('focus-portrait-wrap');
   const stageCard = document.getElementById('focus-stage-card');
@@ -609,144 +719,215 @@ function initRunwaySection() {
 }
 
 /* =====================================================
-   SECTION 2: U-BENT RAIL + THREAD CORDS + SAREE-PRINT INLINE CARDS
+   SHARED U-BENT CURVED RAIL ENGINE (BLOUSES · SAREES · MATCHED DUETS)
    ===================================================== */
-function getFilteredRailSarees() {
-  if (state.activeRailFilter === 'all') return RAIL_SAREES;
-  return RAIL_SAREES.filter((r) => r.category === state.activeRailFilter);
-}
+function createCurvedRailSection({
+  railKey,
+  shellId,
+  viewportId,
+  rowId,
+  filtersId,
+  svgPathId,
+  svgGlowId,
+  svgOrbId,
+  filters,
+  items,
+  filterStateKey,
+  glideSpeed = 0.52,
+  buildCardHTML,
+}) {
+  const railShell = document.getElementById(shellId);
+  const viewport = document.getElementById(viewportId);
+  const row = document.getElementById(rowId);
+  const filterWrap = document.getElementById(filtersId);
+  const uPath = document.getElementById(svgPathId);
+  const uRedGlow = document.getElementById(svgGlowId);
+  const uRedOrb = document.getElementById(svgOrbId);
+  if (!railShell || !viewport || !row) return;
 
-function renderRailFilters() {
-  const container = document.getElementById('rail-filters');
-  container.innerHTML = '';
-  RAIL_FILTERS.forEach((f) => {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = `filter-pill ${state.activeRailFilter === f.id ? 'is-active' : ''}`;
-    btn.textContent = f.label;
-    btn.addEventListener('click', () => {
-      state.activeRailFilter = f.id;
-      renderRailFilters();
-      renderHangingRail();
-    });
-    container.appendChild(btn);
-  });
-}
-
-function renderHangingRail() {
-  const row = document.getElementById('hanger-items-row');
-  row.innerHTML = '';
-  row.classList.remove('has-active');
-  const items = getFilteredRailSarees();
-
-  items.forEach((saree) => {
-    const card = document.createElement('div');
-    card.className = 'hanger-saree-card';
-    card.setAttribute('role', 'button');
-    card.setAttribute('tabindex', '0');
-    card.dataset.sareeId = String(saree.id);
-    const isGoldTag =
-      saree.tag && (saree.tag.includes('Limited') || saree.tag.includes('Reserve') || saree.tag.includes('New'));
-    const hangTagMarkup = saree.tag
-      ? `<span class="rail-hang-tag ${isGoldTag ? 'is-gold-tag' : ''}">${saree.tag}</span>`
-      : '';
-
-    card.innerHTML = `
-      <span class="hanger-cord" aria-hidden="true"></span>
-      ${hangTagMarkup}
-      <div class="hanger-img-wrap">
-        <img src="${saree.image}" alt="${saree.name}" loading="lazy" draggable="false" />
-        <div class="rail-inline-dots" aria-hidden="true">
-          <span class="rail-dot rail-dot-body">
-            <span class="rail-dot-tag">${saree.category}</span>
-          </span>
-          <span class="rail-dot rail-dot-border">
-            <span class="rail-dot-tag">${saree.origin}</span>
-          </span>
-        </div>
-      </div>
-      <div class="hanger-inline-details" style="--card-saree-bg: url('${saree.image}')">
-        <div class="card-print-bg" aria-hidden="true"></div>
-        <div class="card-print-frost" aria-hidden="true"></div>
-        <strong class="inline-title">${saree.name}</strong>
-        <span class="inline-color-chip">
-          <span class="swatch-dot" style="background:${saree.swatch}; width:10px; height:10px;"></span>
-          <span>${saree.colorName}</span>
-        </span>
-        <span class="inline-tap-hint">Tap saree to expand material &amp; weave</span>
-        <div class="inline-extra-details">
-          <span><strong>Material:</strong> ${saree.material}</span>
-          <span><strong>Cloth Type:</strong> ${saree.type}</span>
-          <span><strong>Zari:</strong> ${saree.zariDetail}</span>
-          <span><strong>Length:</strong> ${saree.length}</span>
-        </div>
-        <div class="inline-buy-row">
-          <span class="inline-price">${formatINR(saree.price)}</span>
-          <button type="button" class="hanger-quick-add" data-add-rail="${saree.id}">Add to bag</button>
-        </div>
-      </div>
-    `;
-    attachTilt(card, 7);
-
-    card.addEventListener('click', (e) => {
-      if (e.target.closest('[data-add-rail]')) {
-        e.stopPropagation();
-        const imgEl = card.querySelector('.hanger-img-wrap img');
-        flyToBagAnimation(imgEl, saree, DRAPE_FINISHES[0].label);
-        return;
-      }
-      const wasExpanded = card.classList.contains('is-expanded');
-      row.querySelectorAll('.hanger-saree-card').forEach((c) => {
-        c.classList.remove('is-active', 'is-expanded');
-      });
-      if (wasExpanded) {
-        row.classList.remove('has-active');
-        if (window._setRailHoverPause) window._setRailHoverPause(false);
-      } else {
-        card.classList.add('is-active', 'is-expanded');
-        row.classList.add('has-active');
-        if (window._setRailHoverPause) window._setRailHoverPause(true);
-      }
-    });
-
-    row.appendChild(card);
-  });
-}
-
-function initRailSection() {
-  renderRailFilters();
-
-  const railShell = document.getElementById('rail-stage-shell');
-  const viewport = document.getElementById('hanger-rail-viewport');
-  const row = document.getElementById('hanger-items-row');
-  const uPath = document.getElementById('u-rail-path');
-  const uRedGlow = document.getElementById('u-rail-red-glow');
-  const uRedOrb = document.getElementById('u-rail-red-orb');
   let itemHovered = false;
   let railDragging = false;
   let dir = 1;
+  let scrollFloat = 0;
 
-  window._setRailHoverPause = (val) => {
-    itemHovered = Boolean(val);
-  };
+  function clearSelection(forceAll = false) {
+    row.querySelectorAll('.hanger-saree-card').forEach((c) => {
+      c.classList.remove('is-active');
+      if (forceAll) c.classList.remove('is-expanded', 'is-back-view');
+    });
+    const stillExpanded = row.querySelector('.hanger-saree-card.is-expanded');
+    if (stillExpanded) {
+      stillExpanded.classList.add('is-active');
+      row.classList.add('has-active');
+      itemHovered = true;
+    } else {
+      row.classList.remove('has-active');
+      itemHovered = false;
+    }
+  }
+  clearRailFns.push(() => clearSelection(true));
 
-  renderHangingRail();
+  function renderFilters() {
+    if (!filterWrap) return;
+    filterWrap.innerHTML = '';
+    filters.forEach((f) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `filter-pill ${state[filterStateKey] === f.id ? 'is-active' : ''}`;
+      btn.textContent = f.label;
+      btn.addEventListener('click', () => {
+        state[filterStateKey] = f.id;
+        renderFilters();
+        renderItems();
+      });
+      filterWrap.appendChild(btn);
+    });
+  }
+
+  function renderItems() {
+    row.innerHTML = '';
+    row.classList.remove('has-active');
+    const activeCat = state[filterStateKey];
+    const list = activeCat === 'all' ? items : items.filter((it) => it.category === activeCat);
+
+    list.forEach((item) => {
+      const card = document.createElement('div');
+      card.setAttribute('role', 'button');
+      card.setAttribute('tabindex', '0');
+      card.dataset.sareeId = String(item.id);
+      buildCardHTML(card, item);
+
+      card.addEventListener('click', (e) => {
+        const faceBtn = e.target.closest('[data-face]');
+        if (faceBtn) {
+          e.stopPropagation();
+          const targetFace = faceBtn.dataset.face;
+          state.selectedFaces[item.id] = targetFace;
+          card.classList.toggle('is-back-view', targetFace === 'back');
+          card.querySelectorAll('[data-face]').forEach((b) => {
+            b.classList.toggle('is-active', b.dataset.face === targetFace);
+          });
+          card.classList.add('is-active', 'is-expanded');
+          row.classList.add('has-active');
+          itemHovered = true;
+          return;
+        }
+
+        const sizeBtn = e.target.closest('[data-size]');
+        if (sizeBtn) {
+          e.stopPropagation();
+          const sizeVal = Number(sizeBtn.dataset.size);
+          state.selectedSizes[item.id] = sizeVal;
+          card.querySelectorAll('[data-size]').forEach((b) => {
+            b.classList.toggle('is-selected', Number(b.dataset.size) === sizeVal);
+          });
+          return;
+        }
+
+        const swapBtn = e.target.closest('[data-swap-blouse]');
+        if (swapBtn && item.kind === 'duet') {
+          e.stopPropagation();
+          const nextBlouseId = Number(swapBtn.dataset.swapBlouse);
+          state.duetCustomBlouses[item.id] = nextBlouseId;
+          const nextBlouse = BLOUSES_CATALOG.find((b) => b.id === nextBlouseId) || BLOUSES_CATALOG[0];
+          const sareeObj = getSareeById(item.sareeId);
+          const nextComboPrice = Math.round((item.sareePrice + nextBlouse.price) * 0.92);
+          const nextFullPrice = item.sareePrice + nextBlouse.price;
+
+          const fImg = card.querySelector('.duet-blouse-front');
+          const bImg = card.querySelector('.duet-blouse-back');
+          if (fImg) fImg.src = nextBlouse.image;
+          if (bImg) bImg.src = nextBlouse.backImage;
+
+          const rodNameEl = card.querySelector('[data-duet-rod-name]');
+          if (rodNameEl) rodNameEl.textContent = formatComboRodName(sareeObj.name, nextBlouse.name);
+          const nameEl = card.querySelector('[data-duet-blouse-name]');
+          if (nameEl) nameEl.textContent = nextBlouse.name;
+          const matEl = card.querySelector('[data-duet-material]');
+          if (matEl) matEl.innerHTML = `<strong>Fabrics:</strong> ${sareeObj.material} · ${nextBlouse.material}`;
+          const qualEl = card.querySelector('[data-duet-quality]');
+          if (qualEl) qualEl.innerHTML = `<strong>Quality:</strong> ${sareeObj.type} + ${nextBlouse.quality}`;
+          const priceEl = card.querySelector('[data-duet-price]');
+          if (priceEl) {
+            priceEl.innerHTML = `<span class="duet-price-strike">${formatINR(nextFullPrice)}</span>${formatINR(nextComboPrice)}`;
+          }
+
+          card.querySelectorAll('[data-swap-blouse]').forEach((sw) => {
+            sw.classList.toggle('is-chosen', Number(sw.dataset.swapBlouse) === nextBlouseId);
+          });
+          card.classList.add('is-active', 'is-expanded');
+          row.classList.add('has-active');
+          itemHovered = true;
+          return;
+        }
+
+        const addBtn = e.target.closest('[data-add-rail]');
+        if (addBtn) {
+          e.stopPropagation();
+          const activeFace = state.selectedFaces[item.id] || 'front';
+          const pickedSize = state.selectedSizes[item.id] || 36;
+          let label = DRAPE_FINISHES[0].label;
+          let overrideImg = null;
+          let customBlouseId = null;
+          let secondImgEl = null;
+          let secondImgUrl = null;
+          let flyImgEl = card.querySelector('.hanger-img-wrap img');
+
+          if (item.kind === 'blouse') {
+            label = `Size ${pickedSize} · ${activeFace === 'back' ? 'Back Pot-Neck' : 'Front Scallop'}`;
+            overrideImg = activeFace === 'back' ? item.backImage : item.image;
+            flyImgEl =
+              card.querySelector(activeFace === 'back' ? '.blouse-face-back img' : '.blouse-face-front img') ||
+              flyImgEl;
+          } else if (item.kind === 'duet') {
+            customBlouseId = state.duetCustomBlouses[item.id] || item.blouseId;
+            const chosenBlouse = BLOUSES_CATALOG.find((b) => b.id === customBlouseId) || BLOUSES_CATALOG[0];
+            label = `With ${chosenBlouse.name} · Size ${pickedSize}`;
+            overrideImg = item.image;
+            flyImgEl = card.querySelector('.duet-saree-front') || flyImgEl;
+            secondImgEl = card.querySelector(
+              activeFace === 'back' ? '.duet-blouse-back' : '.duet-blouse-front'
+            );
+            secondImgUrl = activeFace === 'back' ? chosenBlouse.backImage : chosenBlouse.image;
+          }
+          flyToBagAnimation(flyImgEl, item, label, overrideImg, customBlouseId, secondImgEl, secondImgUrl);
+          return;
+        }
+
+        const wasExpanded = card.classList.contains('is-expanded');
+        row.querySelectorAll('.hanger-saree-card').forEach((c) => {
+          c.classList.remove('is-active', 'is-expanded');
+        });
+        if (wasExpanded) {
+          row.classList.remove('has-active');
+          itemHovered = false;
+        } else {
+          card.classList.add('is-active', 'is-expanded');
+          row.classList.add('has-active');
+          itemHovered = true;
+          pushViewState('rail-card', { railKey, itemId: item.id });
+        }
+      });
+
+      row.appendChild(card);
+    });
+  }
+
+  renderFilters();
+  renderItems();
 
   enableHorizontalDragScroll(viewport, (dragging) => {
     railDragging = dragging;
   });
 
-  // Rock-solid pointermove hit-test across hangers, brass cords, steel rail line & open inline details!
-  function clearRailSelection() {
-    row.querySelectorAll('.hanger-saree-card').forEach((c) => {
-      c.classList.remove('is-active', 'is-expanded');
-    });
-    row.classList.remove('has-active');
-    itemHovered = false;
-  }
-
   railShell.addEventListener('pointermove', (e) => {
     if (e.pointerType === 'touch' || railDragging) return;
+    const pinnedCard = row.querySelector('.hanger-saree-card.is-expanded');
+    if (pinnedCard) {
+      // Keep explicitly clicked card stable while interacting with its Back button, Sizes, or Add button
+      return;
+    }
+
     const shellRect = railShell.getBoundingClientRect();
     let hitCard = null;
     const kids = row.children;
@@ -757,7 +938,7 @@ function initRailSection() {
       if (!imgWrap) continue;
       const r = imgWrap.getBoundingClientRect();
       const details = card.querySelector('.hanger-inline-details');
-      const isCardOpen = card.classList.contains('is-active') || card.classList.contains('is-expanded');
+      const isCardOpen = card.classList.contains('is-active');
       let minX = r.left - 4;
       let maxX = r.right + 4;
       let maxY = r.bottom + 14;
@@ -775,24 +956,23 @@ function initRailSection() {
 
     if (hitCard) {
       for (let i = 0; i < kids.length; i++) {
-        const c = kids[i];
-        if (c === hitCard) c.classList.add('is-active');
-        else c.classList.remove('is-active', 'is-expanded');
+        kids[i].classList.toggle('is-active', kids[i] === hitCard);
       }
       row.classList.add('has-active');
       itemHovered = true;
     } else {
-      clearRailSelection();
+      clearSelection(false);
     }
   });
 
   railShell.addEventListener('pointerleave', (e) => {
-    if (e.pointerType !== 'touch') clearRailSelection();
+    if (e.pointerType !== 'touch') clearSelection(false);
   });
 
-  // Dismiss any expanded touch/click saree card immediately if user clicks/taps outside
   document.addEventListener('click', (e) => {
-    if (!e.target.closest('.hanger-saree-card')) clearRailSelection();
+    if (!e.target.closest(`#${shellId} .hanger-saree-card`)) {
+      clearSelection(true);
+    }
   });
 
   function evalQuadraticBezierY(t, yEnd, yMid) {
@@ -803,10 +983,21 @@ function initRailSection() {
   function tickRailCurveAndGlide() {
     const hasPinned = row.classList.contains('has-active');
     const maxScroll = viewport.scrollWidth - viewport.clientWidth;
-    if (!itemHovered && !railDragging && !hasPinned && maxScroll > 20) {
-      viewport.scrollLeft += 0.55 * dir;
-      if (viewport.scrollLeft >= maxScroll - 2) dir = -1;
-      else if (viewport.scrollLeft <= 1) dir = 1;
+    if (railDragging) {
+      scrollFloat = viewport.scrollLeft;
+    } else if (!itemHovered && !hasPinned && maxScroll > 20) {
+      if (Math.abs(scrollFloat - viewport.scrollLeft) > 3) {
+        scrollFloat = viewport.scrollLeft;
+      }
+      scrollFloat += Math.max(0.6, glideSpeed) * dir;
+      if (scrollFloat >= maxScroll - 2) {
+        scrollFloat = maxScroll - 2;
+        dir = -1;
+      } else if (scrollFloat <= 1) {
+        scrollFloat = 1;
+        dir = 1;
+      }
+      viewport.scrollLeft = scrollFloat;
     }
 
     const isMobile = window.innerWidth < 900;
@@ -819,21 +1010,24 @@ function initRailSection() {
 
     const vpRect = viewport.getBoundingClientRect();
     const vpW = Math.max(1, vpRect.width);
-    const items = row.children;
+    const itemsEls = row.children;
     let activeT = null;
+    let activeIsBackView = false;
 
-    for (let i = 0; i < items.length; i++) {
-      const card = items[i];
+    for (let i = 0; i < itemsEls.length; i++) {
+      const card = itemsEls[i];
       const r = card.getBoundingClientRect();
       const t = Math.min(1, Math.max(0, (r.left + r.width / 2 - vpRect.left) / vpW));
       const sag = 4 * t * (1 - t) * dipPx;
       const tilt = (0.5 - t) * (isMobile ? 4.5 : 2.2);
       card.style.setProperty('--u-drop', `${sag.toFixed(1)}px`);
       card.style.setProperty('--u-tilt', `${tilt.toFixed(2)}deg`);
-      if (card.classList.contains('is-active')) activeT = t;
+      if (card.classList.contains('is-active')) {
+        activeT = t;
+        activeIsBackView = card.classList.contains('is-back-view');
+      }
     }
 
-    // Highlight glowing wine-red arc + orb directly on top of hovered/expanded hanger
     if (uRedGlow && uRedOrb) {
       if (activeT !== null) {
         const t0 = Math.max(0, activeT - 0.13);
@@ -848,10 +1042,15 @@ function initRailSection() {
 
         const cxOrb = activeT * 1200;
         const cyOrb = evalQuadraticBezierY(activeT, yEnd, yCtrl);
-        uRedGlow.setAttribute('d', `M ${x0.toFixed(1)},${y0.toFixed(1)} Q ${xm.toFixed(1)},${ym.toFixed(1)} ${x1.toFixed(1)},${y1.toFixed(1)}`);
+        uRedGlow.setAttribute(
+          'd',
+          `M ${x0.toFixed(1)},${y0.toFixed(1)} Q ${xm.toFixed(1)},${ym.toFixed(1)} ${x1.toFixed(1)},${y1.toFixed(1)}`
+        );
+        uRedGlow.setAttribute('stroke', activeIsBackView ? 'url(#rodBlueGlow)' : 'url(#rodRedGlow)');
         uRedGlow.setAttribute('opacity', '1');
         uRedOrb.setAttribute('cx', cxOrb.toFixed(1));
         uRedOrb.setAttribute('cy', cyOrb.toFixed(1));
+        uRedOrb.setAttribute('fill', activeIsBackView ? '#2563eb' : '#e11d48');
         uRedOrb.setAttribute('opacity', '1');
       } else {
         uRedGlow.setAttribute('opacity', '0');
@@ -864,15 +1063,274 @@ function initRailSection() {
   requestAnimationFrame(tickRailCurveAndGlide);
 }
 
+function buildSizePillsMarkup(itemId) {
+  const chosen = state.selectedSizes[itemId] || 36;
+  return `<div class="blouse-size-row" aria-label="Select blouse size">${BLOUSE_SIZES.map(
+    (sz) =>
+      `<button type="button" class="blouse-size-pill ${sz === chosen ? 'is-selected' : ''}" data-size="${sz}">${sz}</button>`
+  ).join('')}</div>`;
+}
+
+function buildFrontBackSwitchMarkup(itemId) {
+  const face = state.selectedFaces[itemId] || 'front';
+  return `
+    <div class="blouse-flip-switch" role="group" aria-label="Front or back view">
+      <button type="button" class="blouse-flip-btn ${face === 'front' ? 'is-active' : ''}" data-face="front">FRONT</button>
+      <button type="button" class="blouse-flip-btn ${face === 'back' ? 'is-active' : ''}" data-face="back">BACK</button>
+    </div>
+  `;
+}
+
+function initBlousesRailSection() {
+  createCurvedRailSection({
+    railKey: 'blouses',
+    shellId: 'blouses-rail-shell',
+    viewportId: 'blouses-rail-viewport',
+    rowId: 'blouses-items-row',
+    filtersId: 'blouses-filters',
+    svgPathId: 'blouses-rail-path',
+    svgGlowId: 'blouses-rail-red-glow',
+    svgOrbId: 'blouses-rail-red-orb',
+    filters: BLOUSE_FILTERS,
+    items: BLOUSES_CATALOG,
+    filterStateKey: 'activeBlouseFilter',
+    glideSpeed: 0.48,
+    buildCardHTML: (card, blouse) => {
+      card.className = 'hanger-saree-card blouse-hanger-card';
+      const resolvedTag = blouse.tag || 'Silk Atelier';
+      const isGoldTag =
+        resolvedTag.includes('Limited') || resolvedTag.includes('Master') || resolvedTag.includes('New') || resolvedTag.includes('Silk');
+      const hangTag = `<span class="rail-hang-tag ${isGoldTag ? 'is-gold-tag' : ''}">${resolvedTag}</span>`;
+
+      card.innerHTML = `
+        <span class="hanger-cord" aria-hidden="true"></span>
+        <span class="rail-back-blue-tag" aria-hidden="true">BACK VIEW</span>
+        ${hangTag}
+        <div class="hanger-img-wrap">
+          <div class="blouse-swing-frame">
+            <div class="blouse-face blouse-face-front">
+              <img src="${blouse.image}" alt="${blouse.name} Front View" loading="lazy" draggable="false" />
+            </div>
+            <div class="blouse-face blouse-face-back">
+              <img src="${blouse.backImage}" alt="${blouse.name} Back Pot-Neck View" loading="lazy" draggable="false" />
+            </div>
+          </div>
+          <div class="rail-inline-dots" aria-hidden="true">
+            <span class="rail-dot rail-dot-body">
+              <span class="rail-dot-tag">${blouse.category}</span>
+            </span>
+          </div>
+        </div>
+        <div class="hanger-inline-details" style="--card-saree-bg: url('${blouse.image}')">
+          <div class="card-print-bg" aria-hidden="true"></div>
+          <div class="card-print-frost" aria-hidden="true"></div>
+          <strong class="inline-title">${blouse.name}</strong>
+          <span class="inline-color-chip">
+            <span class="swatch-dot" style="background:${blouse.swatch}; width:10px; height:10px;"></span>
+            <span>${blouse.colorName}</span>
+          </span>
+          ${buildFrontBackSwitchMarkup(blouse.id)}
+          ${buildSizePillsMarkup(blouse.id)}
+          <span class="inline-tap-hint">Click to lock Front ↔ Back view &amp; craft</span>
+          <div class="inline-extra-details">
+            <span><strong>Cloth:</strong> ${blouse.material}</span>
+            <span><strong>Quality:</strong> ${blouse.quality}</span>
+            <span><strong>Craft:</strong> ${blouse.craftDetail}</span>
+          </div>
+          <div class="inline-buy-row">
+            <span class="inline-price">${formatINR(blouse.price)}</span>
+            <button type="button" class="hanger-quick-add" data-add-rail="${blouse.id}">Add to bag</button>
+          </div>
+        </div>
+      `;
+    },
+  });
+}
+
+function initRailSection() {
+  createCurvedRailSection({
+    railKey: 'sarees',
+    shellId: 'rail-stage-shell',
+    viewportId: 'hanger-rail-viewport',
+    rowId: 'hanger-items-row',
+    filtersId: 'rail-filters',
+    svgPathId: 'u-rail-path',
+    svgGlowId: 'u-rail-red-glow',
+    svgOrbId: 'u-rail-red-orb',
+    filters: RAIL_FILTERS,
+    items: RAIL_SAREES,
+    filterStateKey: 'activeRailFilter',
+    glideSpeed: 0.55,
+    buildCardHTML: (card, saree) => {
+      card.className = 'hanger-saree-card';
+      const isGoldTag =
+        saree.tag && (saree.tag.includes('Limited') || saree.tag.includes('Reserve') || saree.tag.includes('New'));
+      const hangTag = saree.tag
+        ? `<span class="rail-hang-tag ${isGoldTag ? 'is-gold-tag' : ''}">${saree.tag}</span>`
+        : '';
+
+      card.innerHTML = `
+        <span class="hanger-cord" aria-hidden="true"></span>
+        ${hangTag}
+        <div class="hanger-img-wrap">
+          <img src="${saree.image}" alt="${saree.name}" loading="lazy" draggable="false" />
+          <div class="rail-inline-dots" aria-hidden="true">
+            <span class="rail-dot rail-dot-body">
+              <span class="rail-dot-tag">${saree.category}</span>
+            </span>
+            <span class="rail-dot rail-dot-border">
+              <span class="rail-dot-tag">${saree.origin}</span>
+            </span>
+          </div>
+        </div>
+        <div class="hanger-inline-details" style="--card-saree-bg: url('${saree.image}')">
+          <div class="card-print-bg" aria-hidden="true"></div>
+          <div class="card-print-frost" aria-hidden="true"></div>
+          <strong class="inline-title">${saree.name}</strong>
+          <span class="inline-color-chip">
+            <span class="swatch-dot" style="background:${saree.swatch}; width:10px; height:10px;"></span>
+            <span>${saree.colorName}</span>
+          </span>
+          <span class="inline-tap-hint">Tap saree to expand material &amp; weave</span>
+          <div class="inline-extra-details">
+            <span><strong>Material:</strong> ${saree.material}</span>
+            <span><strong>Cloth Type:</strong> ${saree.type}</span>
+            <span><strong>Zari:</strong> ${saree.zariDetail}</span>
+            <span><strong>Length:</strong> ${saree.length}</span>
+          </div>
+          <div class="inline-buy-row">
+            <span class="inline-price">${formatINR(saree.price)}</span>
+            <button type="button" class="hanger-quick-add" data-add-rail="${saree.id}">Add to bag</button>
+          </div>
+        </div>
+      `;
+    },
+  });
+}
+
+function buildDuetComboPickerMarkup(duet) {
+  const chosenId = state.duetCustomBlouses[duet.id] || duet.blouseId;
+  const chosenBlouse = BLOUSES_CATALOG.find((b) => b.id === chosenId) || BLOUSES_CATALOG[0];
+  // Recommended color swatches: matched default blouse + contrast shades incl. Royal Blue (209), Ivory (207), Crimson (206), Emerald (202), Saffron (203)
+  const curatedIds = [duet.blouseId, 209, 207, 206, 202, 203]
+    .filter((v, idx, arr) => arr.indexOf(v) === idx)
+    .slice(0, 5);
+
+  return `
+    <div class="duet-combo-picker" aria-label="Recommended blouse colors">
+      <span class="duet-combo-label">Recommended Color: <strong data-duet-blouse-name>${chosenBlouse.name}</strong></span>
+      <div class="duet-swatch-bar">
+        ${curatedIds
+          .map((bid) => {
+            const bObj = BLOUSES_CATALOG.find((b) => b.id === bid) || chosenBlouse;
+            return `<button type="button" class="duet-swatch-chip ${
+              bid === chosenId ? 'is-chosen' : ''
+            }" data-swap-blouse="${bid}" title="${bObj.name}" style="background:${bObj.swatch};"></button>`;
+          })
+          .join('')}
+      </div>
+    </div>
+  `;
+}
+
+function formatComboRodName(sareeName, blouseName) {
+  const sShort = (sareeName || '').split(' ').slice(0, 2).join(' ');
+  const bShort = (blouseName || '').replace(/\s+Blouse$/i, '').split(' ').slice(0, 2).join(' ');
+  return `${sShort} × ${bShort}`;
+}
+
+function initDuetsRailSection() {
+  createCurvedRailSection({
+    railKey: 'duets',
+    shellId: 'duets-rail-shell',
+    viewportId: 'duets-rail-viewport',
+    rowId: 'duets-items-row',
+    filtersId: 'duets-filters',
+    svgPathId: 'duets-rail-path',
+    svgGlowId: 'duets-rail-red-glow',
+    svgOrbId: 'duets-rail-red-orb',
+    filters: RAIL_FILTERS,
+    items: DUETS_CATALOG,
+    filterStateKey: 'activeDuetFilter',
+    glideSpeed: 0.44,
+    buildCardHTML: (card, duet) => {
+      card.className = 'hanger-saree-card duet-hanger-card';
+      const activeBlouseId = state.duetCustomBlouses[duet.id] || duet.blouseId;
+      const activeBlouse = BLOUSES_CATALOG.find((b) => b.id === activeBlouseId) || BLOUSES_CATALOG[0];
+      const sareeObj = getSareeById(duet.sareeId);
+      const comboPrice = Math.round((duet.sareePrice + activeBlouse.price) * 0.92);
+      const fullPrice = duet.sareePrice + activeBlouse.price;
+      const isGoldTag =
+        duet.tag && (duet.tag.includes('Matched') || duet.tag.includes('Limited') || duet.tag.includes('Bridal'));
+      const hangTag = duet.tag
+        ? `<span class="rail-hang-tag ${isGoldTag ? 'is-gold-tag' : ''}">${duet.tag}</span>`
+        : '';
+      const rodComboLabel = formatComboRodName(sareeObj.name, activeBlouse.name);
+
+      card.innerHTML = `
+        <span class="hanger-cord" aria-hidden="true"></span>
+        <span class="rail-back-blue-tag" aria-hidden="true">BACK VIEW</span>
+        ${hangTag}
+        <div class="hanger-img-wrap">
+          <div class="duet-gold-bar" aria-hidden="true">
+            <span class="duet-rod-name" data-duet-rod-name>${rodComboLabel}</span>
+          </div>
+          <span class="duet-hanger-lock duet-hanger-lock-left" aria-hidden="true"></span>
+          <span class="duet-hanger-lock duet-hanger-lock-right" aria-hidden="true"></span>
+          <div class="duet-pair-stage">
+            <div class="duet-saree-slot">
+              <img class="duet-saree-front" src="${duet.image}" alt="${duet.name}" loading="lazy" draggable="false" />
+            </div>
+            <div class="duet-blouse-mini-wrap">
+              <img class="duet-blouse-front" src="${activeBlouse.image}" alt="Paired Blouse Front" loading="lazy" draggable="false" />
+              <img class="duet-blouse-back" src="${activeBlouse.backImage}" alt="Paired Blouse Back" loading="lazy" draggable="false" />
+            </div>
+          </div>
+          <div class="rail-inline-dots" aria-hidden="true">
+            <span class="rail-dot rail-dot-body">
+              <span class="rail-dot-tag">Dual Hanger Gold Bar</span>
+            </span>
+          </div>
+        </div>
+        <div class="hanger-inline-details" style="--card-saree-bg: url('${duet.image}')">
+          <div class="card-print-bg" aria-hidden="true"></div>
+          <div class="card-print-frost" aria-hidden="true"></div>
+          <strong class="inline-title">${duet.name}</strong>
+          <span class="inline-color-chip">
+            <span class="swatch-dot" style="background:${duet.swatch}; width:10px; height:10px;"></span>
+            <span>${duet.colorName}</span>
+          </span>
+          ${buildFrontBackSwitchMarkup(duet.id)}
+          ${buildSizePillsMarkup(duet.id)}
+          ${buildDuetComboPickerMarkup(duet)}
+          <span class="inline-tap-hint">Tap set to customize blouse or inspect weave</span>
+          <div class="inline-extra-details">
+            <span data-duet-material><strong>Fabrics:</strong> ${sareeObj.material} · ${activeBlouse.material}</span>
+            <span data-duet-quality><strong>Quality:</strong> ${sareeObj.type} + ${activeBlouse.quality}</span>
+            <span><strong>Set Includes:</strong> ${duet.craftDetail}</span>
+          </div>
+          <div class="inline-buy-row">
+            <span class="inline-price" data-duet-price><span class="duet-price-strike">${formatINR(fullPrice)}</span>${formatINR(comboPrice)}</span>
+            <button type="button" class="hanger-quick-add" data-add-rail="${duet.id}">Add Pair</button>
+          </div>
+        </div>
+      `;
+    },
+  });
+}
+
 /* =====================================================
    BAG + INDIAN RUPEE RECEIPT
    ===================================================== */
-function addToCart(sareeId, finishLabel) {
+function addToCart(sareeId, finishLabel, customBlouseId = null) {
   const existing = state.cart.find(
-    (entry) => entry.sareeId === sareeId && entry.finishLabel === finishLabel
+    (entry) =>
+      entry.sareeId === sareeId &&
+      entry.finishLabel === finishLabel &&
+      (entry.customBlouseId || null) === (customBlouseId || null)
   );
   if (existing) existing.qty += 1;
-  else state.cart.push({ sareeId, finishLabel, qty: 1 });
+  else state.cart.push({ sareeId, finishLabel, customBlouseId, qty: 1 });
   saveCart();
   updateBadges();
 }
@@ -944,15 +1402,22 @@ function initAuthModal() {
   function openAuth(nextMode) {
     setMode(nextMode);
     modal.hidden = false;
+    pushViewState('auth', { mode: nextMode });
   }
 
   document.getElementById('nav-login-btn')?.addEventListener('click', () => openAuth('login'));
   document.getElementById('nav-signup-btn')?.addEventListener('click', () => openAuth('signup'));
   document.getElementById('auth-close')?.addEventListener('click', () => {
-    modal.hidden = true;
+    stepBackOrClose('auth', () => {
+      modal.hidden = true;
+    });
   });
   modal.addEventListener('click', (e) => {
-    if (e.target.id === 'auth-modal') modal.hidden = true;
+    if (e.target.id === 'auth-modal') {
+      stepBackOrClose('auth', () => {
+        modal.hidden = true;
+      });
+    }
   });
 
   tabLogin.addEventListener('click', () => setMode('login'));
@@ -1070,10 +1535,18 @@ async function lookupIndianPin(pin) {
   }
 }
 
+function getCartEntryUnitPrice(entry) {
+  const item = getSareeById(entry.sareeId);
+  if (item.kind === 'duet') {
+    const blouse = getSareeById(entry.customBlouseId || item.blouseId);
+    return Math.round((item.sareePrice + blouse.price) * 0.92);
+  }
+  return item.price;
+}
+
 function getCartSubtotal() {
   return state.cart.reduce((sum, entry) => {
-    const s = getSareeById(entry.sareeId);
-    return sum + s.price * entry.qty;
+    return sum + getCartEntryUnitPrice(entry) * entry.qty;
   }, 0);
 }
 
@@ -1089,6 +1562,7 @@ function getCartTotal() {
 function openBagModal() {
   renderBagBody();
   document.getElementById('bag-modal').hidden = false;
+  pushViewState('bag');
 }
 
 function renderBagBody() {
@@ -1109,13 +1583,27 @@ function renderBagBody() {
 
   state.cart.forEach((entry, index) => {
     const item = getSareeById(entry.sareeId);
+    const unitPrice = getCartEntryUnitPrice(entry);
     const row = document.createElement('div');
     row.className = 'bag-row';
+
+    let thumbMarkup = `<img src="${item.image}" alt="${item.name}" />`;
+    if (item.kind === 'duet') {
+      const pairedBlouse = getSareeById(entry.customBlouseId || item.blouseId);
+      const bImg = pairedBlouse.noHangerImage || pairedBlouse.image;
+      thumbMarkup = `
+        <div class="bag-combo-box" title="Paired Silk Combo Gift Box">
+          <img class="bag-box-saree" src="${item.image}" alt="${item.name}" />
+          <img class="bag-box-blouse" src="${bImg}" alt="${pairedBlouse.name}" />
+        </div>
+      `;
+    }
+
     row.innerHTML = `
-      <img src="${item.image}" alt="${item.name}" />
+      ${thumbMarkup}
       <div class="bag-row-info">
         <strong>${item.name}</strong>
-        <span>${item.colorName} · ${formatINR(item.price)}</span>
+        <span>${item.colorName} · ${formatINR(unitPrice)}</span>
         <span>${entry.finishLabel}</span>
       </div>
       <div class="bag-qty-controls">
@@ -1178,6 +1666,7 @@ function openReceiptModal(receipt) {
     `${count} SILK ${count === 1 ? 'SAREE' : 'SAREES'} · FREE ZARI BOX & INSURED DELIVERY`;
   document.getElementById('receipt-grand-total').textContent = formatINR(receipt.total);
   document.getElementById('receipt-modal').hidden = false;
+  pushViewState('receipt');
 }
 
 function initBagAndReceipt() {
@@ -1187,10 +1676,16 @@ function initBagAndReceipt() {
     openBagModal();
   });
   document.getElementById('bag-close').addEventListener('click', () => {
-    document.getElementById('bag-modal').hidden = true;
+    stepBackOrClose('bag', () => {
+      document.getElementById('bag-modal').hidden = true;
+    });
   });
   document.getElementById('bag-modal').addEventListener('click', (e) => {
-    if (e.target.id === 'bag-modal') document.getElementById('bag-modal').hidden = true;
+    if (e.target.id === 'bag-modal') {
+      stepBackOrClose('bag', () => {
+        document.getElementById('bag-modal').hidden = true;
+      });
+    }
   });
 
   const pinInput = document.getElementById('order-pin');
@@ -1296,10 +1791,10 @@ function initBagAndReceipt() {
       items: state.cart.map((entry) => {
         const s = getSareeById(entry.sareeId);
         return {
-          name: s.name,
+          name: s.kind === 'duet' ? `${s.name} (${entry.finishLabel})` : s.name,
           colorName: s.colorName,
           qty: entry.qty,
-          price: s.price,
+          price: getCartEntryUnitPrice(entry),
         };
       }),
     };
@@ -1316,7 +1811,9 @@ function initBagAndReceipt() {
   });
 
   const closeReceipt = () => {
-    document.getElementById('receipt-modal').hidden = true;
+    stepBackOrClose('receipt', () => {
+      document.getElementById('receipt-modal').hidden = true;
+    });
   };
   document.getElementById('receipt-close').addEventListener('click', closeReceipt);
   document.getElementById('receipt-return').addEventListener('click', closeReceipt);
@@ -1326,11 +1823,14 @@ function initBagAndReceipt() {
    BOOT
    ===================================================== */
 function bootstrap() {
+  initHistoryBackSupport();
   initCurtainEntrance();
   initClothPhysicsNavbar();
   initAuthModal();
   initRunwaySection();
+  initBlousesRailSection();
   initRailSection();
+  initDuetsRailSection();
   initBagAndReceipt();
   updateBadges();
 

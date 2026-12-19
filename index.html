@@ -55,12 +55,18 @@
         </button>
 
         <nav class="nav-links" aria-label="Primary saree navigation">
-          <button type="button" class="nav-link-pill" data-jump="curtain">Home</button>
+          <button type="button" class="nav-link-pill hide-sm" data-jump="curtain">Home</button>
           <button type="button" class="nav-link-pill is-gold" data-jump="runway">
-            <span class="hide-sm">Try the </span>Look (15)
+            Look<span class="hide-sm"> (15)</span>
+          </button>
+          <button type="button" class="nav-link-pill" data-jump="blouses">
+            Blouses<span class="hide-sm"> (40)</span>
           </button>
           <button type="button" class="nav-link-pill" data-jump="rail">
-            <span class="hide-sm">The </span>Rail (40)
+            Rail<span class="hide-sm"> (40)</span>
+          </button>
+          <button type="button" class="nav-link-pill" data-jump="duets">
+            Pairs<span class="hide-sm"> (40)</span>
           </button>
         </nav>
 
@@ -218,6 +224,34 @@
       </section>
 
       <!-- =====================================================
+           SECTION 1B: SIGNATURE RAW SILK BLOUSES (SIDE-ANGLE GLIDE -> FRONT / BACK FLIP)
+           ===================================================== -->
+      <section class="studio-section rail-section blouses-section" id="section-blouses" aria-label="Signature Silk Blouses on the Rail — 40 Blouses">
+        <div class="studio-head">
+          <div>
+            <h2 class="two-tone-title">Signature blouses, <span>on the rail.</span></h2>
+            <p class="section-sub">
+              40 handcrafted raw-silk blouses gliding in side-profile along a sweeping boutique rail. Click any blouse to turn it front-facing, inspect its cloth &amp; quality, flip Front ↔ Back, or choose size 34–42.
+            </p>
+          </div>
+
+          <div class="filter-pills" id="blouses-filters"></div>
+        </div>
+
+        <div class="rail-stage-shell" id="blouses-rail-shell">
+          <svg class="u-rail-svg" id="blouses-rail-svg" viewBox="0 0 1200 84" preserveAspectRatio="none" aria-hidden="true">
+            <path id="blouses-rail-path" d="M 0,10 Q 600,62 1200,10" fill="none" stroke="url(#rodGrad)" stroke-width="6" stroke-linecap="round" />
+            <path id="blouses-rail-red-glow" d="M 0,10 Q 600,62 1200,10" fill="none" stroke="url(#rodRedGlow)" stroke-width="8" stroke-linecap="round" opacity="0" />
+            <circle id="blouses-rail-red-orb" cx="600" cy="36" r="6" fill="#e11d48" stroke="#fff7f7" stroke-width="2" opacity="0" />
+          </svg>
+
+          <div class="hanger-rail-viewport blouse-rail-viewport" id="blouses-rail-viewport">
+            <div class="hanger-items-row" id="blouses-items-row"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================================
            SECTION 2: EVERY SILK, ON THE RAIL (HANGING CORD RAIL · PRINT CARDS)
            ===================================================== -->
       <section class="studio-section rail-section" id="section-rail" aria-label="Every Silk on the Rail — 40 Sarees">
@@ -248,6 +282,13 @@
                 <stop offset="75%" stop-color="#e11d48" stop-opacity="0.95" />
                 <stop offset="100%" stop-color="#dc2626" stop-opacity="0" />
               </linearGradient>
+              <linearGradient id="rodBlueGlow" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#1d4ed8" stop-opacity="0" />
+                <stop offset="25%" stop-color="#2563eb" stop-opacity="0.95" />
+                <stop offset="50%" stop-color="#60a5fa" stop-opacity="1" />
+                <stop offset="75%" stop-color="#2563eb" stop-opacity="0.95" />
+                <stop offset="100%" stop-color="#1d4ed8" stop-opacity="0" />
+              </linearGradient>
             </defs>
             <path id="u-rail-path" d="M 0,10 Q 600,62 1200,10" fill="none" stroke="url(#rodGrad)" stroke-width="6" stroke-linecap="round" />
             <path id="u-rail-red-glow" d="M 0,10 Q 600,62 1200,10" fill="none" stroke="url(#rodRedGlow)" stroke-width="8" stroke-linecap="round" opacity="0" />
@@ -256,6 +297,34 @@
 
           <div class="hanger-rail-viewport" id="hanger-rail-viewport">
             <div class="hanger-items-row" id="hanger-items-row"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================================
+           SECTION 3: MATCHED DUETS (SAREE + COORDINATED BLOUSE PAIR RAIL)
+           ===================================================== -->
+      <section class="studio-section rail-section duets-section" id="section-duets" aria-label="Matched Saree and Blouse Duets — 40 Complete Sets">
+        <div class="studio-head">
+          <div>
+            <h2 class="two-tone-title">Matched duets, <span>saree &amp; blouse.</span></h2>
+            <p class="section-sub">
+              Both rails united in harmony: every handloom weave paired side-by-side with its matched raw-silk blouse, Front ↔ Back blouse toggle, and curated 8% set pricing.
+            </p>
+          </div>
+
+          <div class="filter-pills" id="duets-filters"></div>
+        </div>
+
+        <div class="rail-stage-shell" id="duets-rail-shell">
+          <svg class="u-rail-svg" id="duets-rail-svg" viewBox="0 0 1200 84" preserveAspectRatio="none" aria-hidden="true">
+            <path id="duets-rail-path" d="M 0,10 Q 600,62 1200,10" fill="none" stroke="url(#rodGrad)" stroke-width="6" stroke-linecap="round" />
+            <path id="duets-rail-red-glow" d="M 0,10 Q 600,62 1200,10" fill="none" stroke="url(#rodRedGlow)" stroke-width="8" stroke-linecap="round" opacity="0" />
+            <circle id="duets-rail-red-orb" cx="600" cy="36" r="6" fill="#e11d48" stroke="#fff7f7" stroke-width="2" opacity="0" />
+          </svg>
+
+          <div class="hanger-rail-viewport duets-rail-viewport" id="duets-rail-viewport">
+            <div class="hanger-items-row" id="duets-items-row"></div>
           </div>
         </div>
       </section>
@@ -281,9 +350,10 @@
       </footer>
     </main>
 
-    <!-- Compact Mini Added-to-Bag Notification Pill (small thumbnail + Bag button) -->
+    <!-- Compact Mini Added-to-Bag Notification Pill (small thumbnails + Bag button) -->
     <div class="bag-toast" id="bag-toast" hidden>
       <img class="bag-toast-thumb" id="bag-toast-img" src="" alt="" />
+      <img class="bag-toast-thumb bag-toast-thumb-pair" id="bag-toast-img-2" src="" alt="" hidden />
       <span class="bag-toast-ok">Added ✓</span>
       <button type="button" class="toast-open-bag" id="toast-open-bag">Bag →</button>
     </div>

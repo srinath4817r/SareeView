@@ -1123,7 +1123,108 @@ export const RAIL_SAREES = [
   },
 ];
 
-export const ALL_SAREES = [...SAREE_MODELS, ...RAIL_SAREES];
+export const BLOUSE_SIZES = [34, 36, 38, 40, 42];
+
+export const BLOUSE_FILTERS = [
+  { id: 'all', label: 'All 40 Blouses' },
+  { id: 'Raw Silk Zari', label: 'Raw Silk Zari' },
+  { id: 'Kanjivaram Brocade', label: 'Kanjivaram Brocade' },
+  { id: 'Pattu Tailored', label: 'Pattu Tailored' },
+  { id: 'Tissue & Handloom', label: 'Tissue & Handloom' },
+];
+
+const BLOUSE_ATELIER_SPECS = [
+  ['Rani Magenta Zari Raw Silk Blouse', 'Kanjivaram Brocade', '100% Pure Kanchi Raw Silk · Mulberry Lining', 'Masterloom 145 GSM · Antique Zari Scallop', 3900, '20% OFF'],
+  ['Emerald Mustard Kadhua Silk Blouse', 'Kanjivaram Brocade', 'Pure Banarasi Kadhua Silk · Soft Muslin Lining', 'Heirloom 140 GSM · Hand-Worked Sleeve Border', 3800, ''],
+  ['Noolam Saffron Raw Silk Blouse', 'Raw Silk Zari', '100% Pure Textured Raw Silk · Breathable Voile', 'Atelier Export Grade · Floral Zari Neck & Cuffs', 3600, 'Limited'],
+  ['Sindoor Bridal Raw Silk Blouse', 'Pattu Tailored', 'Heavy Bridal Mulberry Silk · Princess Cut Pad', 'Bridal Couture 155 GSM · Zardosi Trim Edge', 4400, 'Bridal Fit'],
+  ['Peacock Turquoise Brocade Blouse', 'Kanjivaram Brocade', 'Woven Kanchipuram Silk Brocade · Cotton Inner', 'Artisan Loom 140 GSM · Pot-Back Dori Tassels', 3950, ''],
+  ['Royal Crimson Kadwa Bridal Blouse', 'Kanjivaram Brocade', 'Real Gold-Tested Banarasi Kadwa Brocade', 'Royal Heritage 160 GSM · Full Silk Lining', 4900, 'Limited'],
+  ['Champagne Ivory Tissue Zari Blouse', 'Tissue & Handloom', 'Chanderi Silk Tissue · Featherlight Satin Inner', 'Boutique Loom 110 GSM · Shimmer Scallop Rim', 3400, 'New Cut'],
+  ['Amethyst Plum Yeola Paithani Blouse', 'Pattu Tailored', 'Yeola Mulberry Paithani Silk · Pure Voile', 'Handloom Reserve 145 GSM · Gold Lotus Border', 4600, ''],
+  ['Sapphire Navy Sterling Silk Blouse', 'Raw Silk Zari', 'Pure Midnight Katan Silk · Soft Cambric Lining', 'Export Atelier 138 GSM · Metallic Zari Piping', 3700, '15% OFF'],
+  ['Rose Coral Pearl Organza Blouse', 'Tissue & Handloom', 'Pastel Silk Organza Over Raw Silk Base', 'Fine Couture 118 GSM · Delicate Zari Petals', 3450, ''],
+  ['Coral Crimson Sungudi Silk Blouse', 'Raw Silk Zari', 'Madurai Pure Raw Silk · Hand-Tacked Hem', 'Atelier Grade 136 GSM · Mango Zari Work', 3500, ''],
+  ['Mint Pistachio Linen-Zari Blouse', 'Tissue & Handloom', 'Handspun Linen-Silk Blend · Cool Cotton Inner', 'Craftsman 120 GSM · Matte Silver Zari', 3200, '20% OFF'],
+  ['Patan Patola Teal Silk Blouse', 'Pattu Tailored', 'Double-Ikat Inspired Mulberry Raw Silk', 'Heritage Reserve 150 GSM · Artisanal Pot-Back', 4800, 'Limited'],
+  ['Terracotta Copper Tussar Blouse', 'Raw Silk Zari', 'Wild Bhagalpuri Tussar Silk · Unbleached Inner', 'Artisan Slub 135 GSM · Antique Copper Zari', 3300, ''],
+  ['Rani Phulkari Katan Brocade Blouse', 'Kanjivaram Brocade', 'Varanasi Katan Gold Brocade · Mulberry Lining', 'Masterloom 145 GSM · Intricate Lotus Cuffs', 4100, ''],
+  ['Haldi Mustard Garchola Silk Blouse', 'Raw Silk Zari', 'Pure Gajji Raw Silk · Reinforced Princess Seams', 'Festive Couture 140 GSM · Marigold Zari Edge', 3850, '15% OFF'],
+  ['Obsidian Jet Black Zari Silk Blouse', 'Kanjivaram Brocade', 'Midnight Black Meenakari Katan Silk', 'Master Atelier 148 GSM · Burnished Gold Trim', 4300, 'Limited'],
+  ['Lavender Mauve Georgette Silk Blouse', 'Tissue & Handloom', 'Viscose-Pure Silk Crepe & Zari Scallop', 'Drape Fit 124 GSM · Hand-Finished Sleeves', 3450, ''],
+  ['Dharmavaram Indigo Pattu Blouse', 'Pattu Tailored', 'Dharmavaram Temple Border Raw Silk', 'Heirloom 145 GSM · Deep U-Back & Latkans', 3950, ''],
+  ['Tangerine Flame Kanchipuram Blouse', 'Raw Silk Zari', 'Bright Vermilion Korvai Mulberry Raw Silk', 'Atelier Grade 144 GSM · Wine & Gold Piping', 3900, '15% OFF'],
+  ['Dharmavaram Crimson Mayuri Blouse', 'Pattu Tailored', 'Bridal Crimson Temple Pattu · Double Piping', 'Bridal Grade 156 GSM · Mayuri Gold Cuffs', 4650, 'Bridal Fit'],
+  ['Gadwal Parrot Kuttu Raw Silk Blouse', 'Pattu Tailored', 'Gadwal Interlock Border Pure Silk', 'Heritage Loom 142 GSM · Marigold Zari Work', 3750, '20% OFF'],
+  ['Uppada Rose Gold Tissue Pattu Blouse', 'Tissue & Handloom', 'Uppada Zari Tissue Over Pure Mulberry Base', 'Artisan Fine 122 GSM · Floral Vine Neckline', 4250, 'Limited'],
+  ['Venkatagiri Turquoise Pattu Blouse', 'Kanjivaram Brocade', 'Venkatagiri Zari Check Raw Silk', 'Fine Loom 134 GSM · Gold Coin Sleeve Band', 3700, 'New Cut'],
+  ['Arani Kumkum Coral Pattu Blouse', 'Raw Silk Zari', 'Arani Pure Mulberry Pattu · Structured Cup', 'Atelier Grade 140 GSM · Sun-Gold Embroidery', 3600, '15% OFF'],
+  ['Pochampally Emerald Ikat Pattu Blouse', 'Pattu Tailored', 'Pochampally Silk Brocade · Hand-Stitched piping', 'Artisan Reserve 148 GSM · Geometric Jaal', 4350, 'Limited'],
+  ['Narayanpet Ruby Wine Silk Blouse', 'Tissue & Handloom', 'Narayanpet Handloom Mercerised Pattu', 'Heritage Weave 132 GSM · Cream-Gold Rim', 3350, ''],
+  ['Mangalagiri Sky Nizam Zari Blouse', 'Tissue & Handloom', 'Mangalagiri Striped Mulberry Raw Silk', 'Handloom 128 GSM · Nizam Zari Sleeve Band', 3250, '20% OFF'],
+  ['Madurai Sungudi Rust Silk Blouse', 'Raw Silk Zari', 'Warm Vermilion Raw Silk · Cotton Muslin Inner', 'Craft Grade 136 GSM · Temple Dot Cuffs', 3500, ''],
+  ['Salem Emerald & Ruby Korvai Blouse', 'Kanjivaram Brocade', 'Salem Three-Shuttle Korvai Silk Brocade', 'Heavy Heritage 152 GSM · Jewel Zari Edge', 4500, 'Limited'],
+  ['Assam Muga Burnt Copper Silk Blouse', 'Pattu Tailored', 'Golden Muga-Blend Raw Silk · Breathable Inner', 'Royal Sualkuchi 146 GSM · Jade & Gold Trim', 4950, 'Master Stitch'],
+  ['Bengal Baluchari Sapphire Blouse', 'Kanjivaram Brocade', 'Bishnupur Sapphire Katan Silk Brocade', 'Museum Weave 142 GSM · Mythic Motif Cuffs', 4200, ''],
+  ['Sambalpuri Violet Pasapalli Blouse', 'Pattu Tailored', 'Odisha Ikat Border Raw Silk · Hook Placket', 'Master Weaver 140 GSM · Damson Gold Rim', 4050, '20% OFF'],
+  ['Bomkai Olive Moss Temple Blouse', 'Tissue & Handloom', 'Moss Olive Handloom Raw Silk · Soft Voile', 'Heritage 134 GSM · Rudraksha Zari Border', 3550, ''],
+  ['Mysore Kasavu Champagne Zari Blouse', 'Tissue & Handloom', 'Mysuru Pure Crepe-Raw Silk & Kasavu Zari', 'Royal Mill 138 GSM · Solid Gold Neckline', 3850, 'New Cut'],
+  ['Kanchipuram Sindoor Mayuri Blouse', 'Pattu Tailored', 'Pure Bridal Kanchipuram Pattu & Mayuri Zari', 'Bridal Heirloom 160 GSM · Full Zardosi Rim', 5100, 'Bridal Fit'],
+  ['Kota Doria Mint Aqua Silk Blouse', 'Tissue & Handloom', 'Handwoven Kota Silk Lining Over Raw Silk', 'Featherlight 116 GSM · Silver Floral Vine', 3250, '15% OFF'],
+  ['Maheshwari Amethyst Coin Blouse', 'Kanjivaram Brocade', 'Maheshwari Silk-Wool Sheen Raw Silk', 'Heritage 136 GSM · Silver-Gold Check Trim', 3700, 'Limited'],
+  ['Dhakai Jamdani Mint Pearl Blouse', 'Tissue & Handloom', 'Shantipur Handspun Raw Silk & Jamdani Trim', 'Artisan Loom 125 GSM · Zari Butti Sleeves', 3950, ''],
+  ['Ilkal Kasuti Cobalt Temple Blouse', 'Pattu Tailored', 'Ilkal Pure Temple Silk · Hand-Worked Placket', 'Regional Craft 138 GSM · Emerald Zari Rim', 3600, '20% OFF'],
+];
+
+export const BLOUSES_CATALOG = RAIL_SAREES.map((saree, idx) => {
+  const num = String(idx + 1).padStart(2, '0');
+  const [name, category, material, quality, price, tag] = BLOUSE_ATELIER_SPECS[idx];
+  return {
+    id: 201 + idx,
+    kind: 'blouse',
+    pairedSareeId: saree.id,
+    name,
+    category,
+    colorName: saree.colorName,
+    swatch: saree.swatch,
+    material,
+    quality,
+    craftDetail: 'Scallop Square Neck · Deep Dori Pot-Back · Antique Gold Sleeves',
+    origin: saree.origin,
+    price,
+    tag,
+    image: `/sarees/blouses/blouse-front-${num}.png`,
+    backImage: `/sarees/blouses/blouse-back-${num}.png`,
+    noHangerImage: `/sarees/blouses/blouse-nohanger-front-${num}.png`,
+    noHangerBackImage: `/sarees/blouses/blouse-nohanger-back-${num}.png`,
+  };
+});
+
+export const DUETS_CATALOG = RAIL_SAREES.map((saree, idx) => {
+  const blouse = BLOUSES_CATALOG[idx];
+  return {
+    id: 301 + idx,
+    kind: 'duet',
+    sareeId: saree.id,
+    blouseId: blouse.id,
+    sareePrice: saree.price,
+    name: `${saree.name} + Blouse Set`,
+    category: saree.category,
+    colorName: saree.colorName,
+    swatch: saree.swatch,
+    material: `${saree.material} · ${blouse.material}`,
+    quality: `${saree.type} + ${blouse.quality}`,
+    craftDetail: `6.3m Saree (${saree.origin}) + Matched Scallop & Pot-Back Silk Blouse`,
+    origin: saree.origin,
+    price: Math.round((saree.price + blouse.price) * 0.92),
+    tag: idx % 4 === 0 ? 'Matched Set · 8% OFF' : blouse.tag || saree.tag || 'Styled Pair',
+    image: saree.image,
+    blouseImage: blouse.noHangerImage,
+    blouseBackImage: blouse.noHangerBackImage,
+  };
+});
+
+export const ALL_SAREES = [...SAREE_MODELS, ...RAIL_SAREES, ...BLOUSES_CATALOG, ...DUETS_CATALOG];
 
 export function getSareeById(id) {
   return ALL_SAREES.find((item) => item.id === Number(id)) || SAREE_MODELS[0];
